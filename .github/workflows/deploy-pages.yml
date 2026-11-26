@@ -33,11 +33,18 @@ jobs:
 
       - name: Build web app
         env:
-          VITE_SUPABASE_URL: https://onqbnogccjfgihmmxrid.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_gvs6MsolBL25CTzxkjssew_xhNYup8S
-          VITE_API_BASE_URL: https://app-plantoes.onrender.com/api
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
-        run: npm run build -w @financplantoes/web
+        run: |
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY VITE_API_BASE_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Configure a variavel de repositorio $name (Settings > Secrets and variables > Actions > Variables)."
+              exit 1
+            fi
+          done
+          npm run build -w @financplantoes/web
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
