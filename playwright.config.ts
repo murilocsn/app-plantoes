@@ -32,6 +32,8 @@ export default defineConfig({
     },
   ],
   testDir: "./e2e",
+  // A primeira visita espera o Vite compilar a aplicacao sob demanda.
+  timeout: 60_000,
   use: {
     baseURL: webUrl,
     trace: "retain-on-failure",
