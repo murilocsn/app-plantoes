@@ -21,7 +21,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           cache: npm
-          node-version: 20
+          node-version: 24
 
       - name: Instalar dependencias
         run: npm ci
@@ -57,7 +57,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           cache: npm
-          node-version: 20
+          node-version: 24
       - name: Instalar dependencias
         run: npm ci
       - name: Instalar Chromium
@@ -85,7 +85,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Disparar deploy
         env:
