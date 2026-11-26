@@ -9,15 +9,12 @@ import { ShiftCrudModals, type ShiftModalState } from "../components/ShiftCrudMo
 import { useDashboardOverview, useReceivables } from "../hooks/useBootstrap";
 import { markerColorForShift, markerTextColor } from "../lib/calendar";
 import { dateLabel } from "../lib/formatters";
-
-function monthParam(date: Date) {
-  return `${String(date.getMonth() + 1).padStart(2, "0")}-${date.getFullYear()}`;
-}
+import { dashboardMonthParam } from "../lib/query-options";
 
 export function DashboardPage() {
   const [shiftModal, setShiftModal] = useState<ShiftModalState>(null);
   const [viewDate, setViewDate] = useState(() => new Date());
-  const monthKey = monthParam(viewDate);
+  const monthKey = dashboardMonthParam(viewDate);
   const dashboard = useDashboardOverview(monthKey);
   const receivables = useReceivables();
   const upcomingByLocation = useMemo(() => {

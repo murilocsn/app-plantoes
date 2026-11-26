@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { Brand } from "./components/Brand";
+import { InitialRouteData } from "./components/InitialRouteData";
 import { useAuth } from "./contexts/AuthContext";
 
 // ============================================================
@@ -62,6 +63,7 @@ export function App() {
   return (
     // Suspense mostra a tela de carregamento enquanto o chunk da página é baixado
     <AppErrorBoundary>
+      <InitialRouteData />
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route element={<LegalPage document="terms" />} path="/terms" />

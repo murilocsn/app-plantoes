@@ -14,14 +14,6 @@ const ShiftForm = lazy(() =>
   import("./forms/ShiftForm").then((module) => ({ default: module.ShiftForm })),
 );
 
-function LoadingForm() {
-  return (
-    <div role="status">
-      <LoadingBlock label="Carregando formulário..." />
-    </div>
-  );
-}
-
 export type ShiftModalState =
   | { type: "create"; date?: string }
   | { type: "edit"; shift: Shift }
@@ -73,7 +65,7 @@ export function ShiftCrudModals({ locations, modal, onClose }: ShiftCrudModalsPr
   if (modal.type === "create") {
     return (
       <Modal eyebrow="Plantao" onClose={onClose} title="Novo plantao">
-        <Suspense fallback={<LoadingForm />}>
+        <Suspense fallback={<LoadingBlock label="Carregando formulário..." />}>
           <ShiftForm
             initialDate={modal.date}
             locations={locations}
@@ -97,7 +89,7 @@ export function ShiftCrudModals({ locations, modal, onClose }: ShiftCrudModalsPr
   if (modal.type === "edit") {
     return (
       <Modal eyebrow="Plantao" onClose={onClose} title="Editar plantao">
-        <Suspense fallback={<LoadingForm />}>
+        <Suspense fallback={<LoadingBlock label="Carregando formulário..." />}>
           <ShiftForm
             locations={locations}
             onCancel={onClose}

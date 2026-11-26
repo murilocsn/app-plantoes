@@ -3,8 +3,8 @@ import { EmptyState } from "./EmptyState";
 
 export function LoadingBlock({ label = "Carregando dados..." }: { label?: string }) {
   return (
-    <div className="loading-block">
-      <Loader2 className="spin" size={22} />
+    <div className="loading-block" role="status">
+      <Loader2 aria-hidden="true" className="spin" size={22} />
       <span>{label}</span>
     </div>
   );

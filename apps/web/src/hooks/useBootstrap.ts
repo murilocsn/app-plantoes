@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { domainApi } from "../lib/domain-api";
+import {
+  bootstrapQueryOptions,
+  dashboardOverviewKey,
+  dashboardQueryOptions,
+  receivablesQueryOptions,
+} from "../lib/query-options";
 
-const bootstrapKey = ["bootstrap"];
-const dashboardOverviewKey = ["dashboard-overview"];
-const receivablesKey = ["receivables"];
 const expensesKey = ["expenses"];
 
 export function useExpenses() {
@@ -16,21 +19,15 @@ export function useExpenses() {
 }
 
 export function useBootstrap() {
-  return useQuery({
-    queryKey: bootstrapKey,
-    queryFn: domainApi.bootstrap,
-  });
+  return useQuery(bootstrapQueryOptions);
 }
 
 export function useDashboardOverview(month: string) {
-  return useQuery({
-    queryKey: [...dashboardOverviewKey, month],
-    queryFn: () => domainApi.dashboardOverview({ month }),
-  });
+  return useQuery(dashboardQueryOptions(month));
 }
 
 export function useReceivables() {
-  return useQuery({ queryKey: receivablesKey, queryFn: domainApi.receivables });
+  return useQuery(receivablesQueryOptions);
 }
 
 export function useRefreshBootstrap() {
@@ -38,9 +35,9 @@ export function useRefreshBootstrap() {
 
   return async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: bootstrapKey }),
+      queryClient.invalidateQueries({ queryKey: bootstrapQueryOptions.queryKey }),
       queryClient.invalidateQueries({ queryKey: dashboardOverviewKey }),
-      queryClient.invalidateQueries({ queryKey: receivablesKey }),
+      queryClient.invalidateQueries({ queryKey: receivablesQueryOptions.queryKey }),
       queryClient.invalidateQueries({ queryKey: expensesKey }),
     ]);
   };

@@ -12,6 +12,7 @@ import { ShiftCrudModals, type ShiftModalState } from "../components/ShiftCrudMo
 import { useBootstrap } from "../hooks/useBootstrap";
 import { markerColorForShift } from "../lib/calendar";
 import { dateGroupLabel } from "../lib/formatters";
+import { conflictingShiftIds } from "../lib/shift-conflicts";
 import {
   adjacentMonthRange,
   indexShiftReceivables,
@@ -20,42 +21,6 @@ import {
   shiftPaymentTotals,
   shiftTimeLabel,
 } from "../lib/payment-view";
-
-const MINUTES_PER_DAY = 24 * 60;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function dateToDayIndex(date: string) {
-  const [yearText, monthText, dayText] = date.split("-");
-  return Math.floor(Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText)) / DAY_MS);
-}
-
-function timeToMinutes(time?: string | null) {
-  const match = time?.match(/^(\d{2}):(\d{2})/);
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-}
-
-function shiftInterval(shift: Pick<Shift, "date" | "start_time" | "duration">) {
-  const startMinutes = timeToMinutes(shift.start_time);
-  const duration = Number(shift.duration);
-
-  if (startMinutes === null || !Number.isFinite(duration) || duration <= 0) {
-    return null;
-  }
-
-  const start = dateToDayIndex(shift.date) * MINUTES_PER_DAY + startMinutes;
-  return { start, end: start + duration * 60 };
-}
-
-function shiftsOverlap(first: Shift, second: Shift) {
-  const firstInterval = shiftInterval(first);
-  const secondInterval = shiftInterval(second);
-
-  if (!firstInterval || !secondInterval) {
-    return false;
-  }
-
-  return firstInterval.start < secondInterval.end && firstInterval.end > secondInterval.start;
-}
 
 export function ShiftsPage() {
   const bootstrap = useBootstrap();
@@ -111,23 +76,15 @@ export function ShiftsPage() {
       }));
   }, [filtered]);
 
-  const conflictIds = useMemo(() => {
-    const ids = new Set<string>();
-
-    for (let index = 0; index < filtered.length; index += 1) {
-      for (let nextIndex = index + 1; nextIndex < filtered.length; nextIndex += 1) {
-        const current = filtered[index];
-        const next = filtered[nextIndex];
-
-        if (current && next && shiftsOverlap(current, next)) {
-          ids.add(current.id);
-          ids.add(next.id);
-        }
-      }
-    }
-
-    return ids;
-  }, [filtered]);
+  const conflictIds = useMemo(() => conflictingShiftIds(filtered), [filtered]);
+  const payments = useMemo(
+    () => indexShiftReceivables(bootstrap.data?.receivables ?? []),
+    [bootstrap.data?.receivables],
+  );
+  const totals = useMemo(
+    () => shiftPaymentTotals(filtered, bootstrap.data?.receivables ?? []),
+    [filtered, bootstrap.data?.receivables],
+  );
 
   if (bootstrap.isLoading) {
     return <LoadingBlock />;
@@ -136,9 +93,6 @@ export function ShiftsPage() {
   if (bootstrap.error || !bootstrap.data) {
     return <ErrorBlock error={bootstrap.error} />;
   }
-
-  const payments = indexShiftReceivables(bootstrap.data.receivables);
-  const totals = shiftPaymentTotals(filtered, bootstrap.data.receivables);
 
   function edit(shift: Shift) {
     setShiftModal({ type: "edit", shift });

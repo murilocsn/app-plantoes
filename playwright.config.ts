@@ -37,12 +37,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
-    {
+    ...(process.env.E2E_MOCK_API_ONLY === "1" ? [] : [{
       command: "npm run dev:api",
       cwd: ".",
       reuseExistingServer: true,
       url: "http://localhost:3333/health",
-    },
+    }]),
     {
       command: "npm run dev:web",
       cwd: ".",

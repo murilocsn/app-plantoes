@@ -41,6 +41,34 @@ jobs:
       - name: Build
         run: npm run build
 
+  accessibility:
+    name: Validar acessibilidade e carregamento
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_MOCK_API_ONLY: "1"
+      VITE_SUPABASE_URL: https://auth.example.test
+      VITE_SUPABASE_PUBLISHABLE_KEY: chave-publica-apenas-para-testes
+      VITE_API_BASE_URL: /api
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          cache: npm
+          node-version: 20
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verificar estados e consultas em paralelo
+        run: >-
+          npm run test:e2e -- e2e/auth.spec.ts
+          --grep "Acessibilidade da agenda|consultas começam durante"
+          --project=desktop --project=mobile --workers=2
+          --output=node_modules/.cache/playwright-a11y
+
   deploy-render:
     name: Publicar API no Render
     timeout-minutes: 15
@@ -48,7 +76,7 @@ jobs:
       group: render-api-producao
       cancel-in-progress: false
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: validate
+    needs: [validate, accessibility]
     runs-on: ubuntu-latest
     steps:
       - name: Baixar codigo

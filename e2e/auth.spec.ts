@@ -1,4 +1,5 @@
 import type { AppBootstrap, Location, Shift } from "@financplantoes/shared";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 type TestUser = { email: string; label: string; password: string };
@@ -209,6 +210,114 @@ test.describe("Login E2E mockado", () => {
   test.beforeEach(async ({ page }) => {
     await mockAuthAndApi(page);
   });
+
+  test.describe("Acessibilidade da agenda", () => {
+    const cases = [
+      { path: "/", state: "preenchido" },
+      { path: "/", state: "dia livre" },
+      { path: "/", state: "vazio" },
+      { path: "/", state: "carregando" },
+      { path: "/", state: "erro" },
+      { path: "/shifts", state: "preenchido" },
+      { path: "/shifts", state: "vazio" },
+      { path: "/shifts", state: "filtro sem resultados" },
+      { path: "/shifts", state: "carregando" },
+      { path: "/shifts", state: "erro" },
+    ];
+    for (const scenario of cases) for (const theme of ["light", "dark"]) {
+      test(`${scenario.path} — ${scenario.state} — ${theme}`, async ({ page }, testInfo) => {
+        await page.clock.setFixedTime(new Date("2026-09-15T12:00:00Z"));
+        await page.addInitScript((value) => localStorage.setItem("financplantoes-theme", value), theme);
+        const data: AppBootstrap = {
+          ...bootstrap,
+          shifts: scenario.state === "vazio" ? [] : [{
+            ...shifts[0]!, marker_label: "Urgência", marker_color: "#9735b9",
+            date: scenario.state === "filtro sem resultados" ? "2026-08-15"
+              : scenario.state === "dia livre" ? "2026-09-17" : "2026-09-15",
+          }],
+          receivables: [],
+        };
+        let release!: () => void;
+        const ready = new Promise<void>((resolve) => { release = resolve; });
+        await page.route("**/api/**", async (route) => {
+          const path = new URL(route.request().url()).pathname;
+          const target = scenario.path === "/" ? "/api/dashboard/overview" : "/api/dashboard/bootstrap";
+          if (path === target && scenario.state === "carregando") await ready;
+          if (path === target && scenario.state === "erro") {
+            return route.fulfill({ status: 503, json: { error: { message: "Falha simulada de carregamento" } } });
+          }
+          if (path === "/api/dashboard/bootstrap") return route.fulfill({ json: { data } });
+          if (path === "/api/dashboard/overview") return route.fulfill({ json: { data: {
+            calendarShifts: data.shifts, upcomingShifts: data.shifts, locations: data.locations,
+          } } });
+          if (path === "/api/receivables") return route.fulfill({ json: { data: data.receivables } });
+          return route.abort();
+        });
+        try {
+          await login(page, mockedUser);
+          if (scenario.path === "/shifts") {
+            await expect(page.locator(".calendar-grid")).toBeVisible();
+            await page.goto("/#/shifts");
+          }
+          if (scenario.state === "carregando") {
+            await expect(page.locator(".workspace > .loading-block")).toBeVisible();
+          } else if (scenario.state === "erro") {
+            await expect(page.getByText("Falha simulada de carregamento", { exact: true })).toBeVisible({ timeout: 15_000 });
+          } else if (scenario.path === "/shifts") {
+            await expect(page.locator(scenario.state === "preenchido" ? ".shift-date-list" : ".ledger-page > .empty-state")).toBeVisible();
+          } else {
+            await expect(page.locator(scenario.state === "preenchido" ? ".day-detail-filled" : ".day-detail-free")).toBeVisible();
+          }
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+          const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+          const issues = report.violations.map((issue) => ({
+            id: issue.id,
+            nodes: issue.nodes.map((node) => ({ target: node.target, reason: node.failureSummary })),
+          }));
+          expect(issues).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+          if (scenario.state === "filtro sem resultados" || scenario.state === "dia livre") {
+            await page.screenshot({ path: testInfo.outputPath(`estado-${theme}.png`), fullPage: true });
+          }
+        } finally { release(); }
+      });
+    }
+  });
+
+  for (const screen of [
+    { path: "/", module: "DashboardPage", api: "/api/dashboard/overview", ready: ".calendar-grid" },
+    { path: "/shifts", module: "ShiftsPage", api: "/api/dashboard/bootstrap", ready: ".shift-date-list" },
+  ]) {
+    test(`consultas começam durante o download de ${screen.module} e não se repetem ao montar`, async ({ page }) => {
+      const requests: string[] = [];
+      page.on("request", (request) => {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith("/api/")) requests.push(path);
+      });
+      let release!: () => void;
+      const ready = new Promise<void>((resolve) => { release = resolve; });
+      await page.route(`**/src/pages/${screen.module}.tsx*`, async (route) => {
+        await ready;
+        return route.continue();
+      });
+      try {
+        await page.goto("/#/login");
+        await expect(page.getByRole("heading", { name: "Entrar na conta", exact: true })).toBeVisible();
+        expect(requests).toEqual([]);
+        await page.locator("input[type=email]").fill(mockedUser.email);
+        await page.locator("input[type=password]").fill(mockedUser.password);
+        await page.locator("input[type=password]").press("Enter");
+        if (screen.path === "/shifts") {
+          await expect(page.locator(".calendar-grid")).toBeVisible();
+          await page.goto("/#/shifts");
+        }
+        await expect.poll(() => requests.filter((path) => path === screen.api).length).toBe(1);
+        await expect(page.locator(screen.ready)).toHaveCount(0);
+      } finally { release(); }
+      await expect(page.locator(screen.ready)).toBeVisible();
+      expect(requests.filter((path) => path === screen.api)).toHaveLength(1);
+    });
+  }
 
   test("perfil exige login antes de exibir dados da conta", async ({ page }) => {
     await page.goto("/#/profile");
@@ -455,7 +564,7 @@ test.describe("Login E2E mockado", () => {
       await login(page, mockedUser);
       await expect(page.locator(".calendar-grid")).toBeVisible();
       await page.goto("/#/shifts");
-      await page.locator(".workspace").getByRole("button", { name: "Novo plantao", exact: true }).click();
+      await page.locator(".ledger-page").getByRole("button", { name: "Novo plantao", exact: true }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("textbox", { name: "Data", exact: true }).fill("30/10/2026");
       return dialog;
