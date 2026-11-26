@@ -17,7 +17,7 @@ The intention is not to copy either product directly, but to adapt the best part
 
 ## Current state
 
-The active application is being organized around the modern structure under the workspace apps folder. The repository still contains older static files in the project root as part of the migration from a legacy web app to the current modular setup.
+The active application is being organized around the modern structure under the workspace apps folder.
 
 The project already includes:
 
@@ -90,7 +90,7 @@ Privacy should remain straightforward: a user can only see their own personal da
 
 ## Current architecture
 
-The project is transitioning from a static web application to a modular structure. The real active application is now centered around the workspace packages and app folders, while the root still contains legacy files from the earlier implementation.
+The application is organized as an npm workspaces monorepo. The legacy static app was removed from the repository and remains available in the Git history.
 
 ```text
 FinancPlantões
@@ -102,7 +102,6 @@ FinancPlantões
 ├── database/
 │   └── migrations/
 ├── docs/
-├── public assets and legacy files
 ├── README.md
 ├── package.json
 ├── tsconfig.base.json

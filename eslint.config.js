@@ -11,17 +11,7 @@ export default tseslint.config(
       "apps/api/dist",
       "apps/web/android/app/build/**",
       "apps/web/android/app/src/main/assets/**",
-      "service-worker.js",
-      "*.html",
-      "app*.js",
-      "*-flow*.js",
-      "calendar.js",
-      "finance*.js",
-      "workspace-page.js",
-      "ui-workspaces.js",
-      "ux-members-navigation.js",
-      "js/**",
-      "legacy/**"
+      "test-results/**"
     ]
   },
   js.configs.recommended,

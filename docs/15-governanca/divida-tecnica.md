@@ -9,5 +9,4 @@ Status: PARCIALMENTE IMPLEMENTADA
 - Criar runbooks de backup, rollback e incidentes.
 - Auditar dependencias e licencas.
 - Fechar fluxo mobile de build, assinatura e publicacao.
-- Revisar codigo legado e decidir o que sera removido em etapa futura.
 - Completar experiencia de espacos/despesas compartilhadas.

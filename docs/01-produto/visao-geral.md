@@ -27,4 +27,3 @@ A fonte desta documentacao e o codigo atual do repositorio. Funcionalidades nao 
 | Relatorio CSV | IMPLEMENTADA | `ReportsPage.tsx`, `routes/reports.ts` |
 | Push reminders | PARCIALMENTE IMPLEMENTADA | `PushReminderButton.tsx`, Edge Function |
 | App mobile | PARCIALMENTE IMPLEMENTADA | Capacitor Android/iOS |
-| Codigo legacy | LEGACY | `legacy/*`, `js/core/*` |

@@ -116,15 +116,9 @@ Ao modificar o backend:
 
 ## 8. Legacy
 
-Existe uma pasta:
+A pasta `legacy` (e `js/core`) foi removida em 26/11/2026 e continua disponível no histórico do Git.
 
-`legacy`
-
-O código dentro dela deve ser tratado como legado.
-
-Não modificar arquivos de `legacy` apenas para "organizar" o projeto.
-
-Antes de alterar código legado:
+Antes de recuperar código legado do histórico:
 
 1. verificar se ele ainda é utilizado;
 2. identificar suas dependências;

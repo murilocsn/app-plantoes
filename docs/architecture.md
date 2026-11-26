@@ -1,5 +1,7 @@
 # Arquitetura do FinancPlantões — Foundation v1
 
+> Documento historico. A arquitetura atual esta em `docs/03-arquitetura/`; o codigo legado (`legacy/`, `js/core/`) foi removido em 26/11/2026 e continua disponivel no historico do Git.
+
 ## Objetivo
 
 Esta branch inicia a reorganização estrutural sem substituir a aplicação atual de uma vez. A `main` continua sendo a referência de produção.

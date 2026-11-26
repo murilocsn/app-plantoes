@@ -14,7 +14,8 @@ O FinancPlantoes usa uma arquitetura em monorepo com npm workspaces. A aplicacao
 | Banco | `database/migrations` | IMPLEMENTADA | Migrations SQL para Supabase/Postgres. |
 | Edge Function | `supabase/functions/send-shift-reminders` | PARCIALMENTE IMPLEMENTADA | Envio de lembretes push de plantoes. |
 | Mobile | `apps/web/android`, `apps/web/ios` | PARCIALMENTE IMPLEMENTADA | Projetos Capacitor para empacotar o frontend como app. |
-| Legacy | `legacy`, `js/core` | LEGACY | Codigo antigo mantido como referencia. |
+
+Nota: o codigo legado (`legacy/`, `js/core/`) foi removido em 26/11/2026 e continua disponivel no historico do Git.
 
 ## Estilo arquitetural
 

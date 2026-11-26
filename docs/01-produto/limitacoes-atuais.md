@@ -8,4 +8,3 @@
 - Espacos e despesas compartilhadas estao parciais.
 - Edge Function de push depende de secrets e cron externos.
 - Publicacao mobile depende de assinatura, contas Google/Apple e processos externos.
-- Codigo legacy ainda existe em `legacy/*` e `js/core/*`.

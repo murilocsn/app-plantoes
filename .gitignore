@@ -30,3 +30,9 @@ AuthKey_*.p8
 **/android/app/release/
 **/ios/App/build/
 **/ios/App/Pods/
+
+# Gerados localmente (testes, build e analise)
+test-results/
+*.tsbuildinfo
+apps/web/bundle-report.html
+project-context.txt
